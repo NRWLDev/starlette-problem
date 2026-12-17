@@ -48,7 +48,7 @@ dev = [
     "pyyaml >= 6.0.3",  # starlette.schemas needs it to render the OpenAPI schema
 
     # style
-    "ruff >= 0.14.10",
+    "ruff >= 0.17.7",
     "prek >= 0.4.10",
     "ty >= 1.0.0",
 

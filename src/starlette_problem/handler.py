@@ -230,9 +230,11 @@ def add_exception_handler(  # noqa: PLR0913, PLR0917  # Public API: keyword-only
     strict_rfc9457: bool = False,
 ) -> ExceptionHandler:
     handlers = handlers or {}
-    handlers.update({
-        HTTPException: http_exception_handler,
-    })
+    handlers.update(
+        {
+            HTTPException: http_exception_handler,
+        },
+    )
 
     pre_hooks = pre_hooks or []
     post_hooks = post_hooks or []
