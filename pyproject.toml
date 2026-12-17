@@ -46,6 +46,7 @@ dev = [
     "pytest-cov >= 7.0.0",
     "pytest-httpx >= 0.36.0",
     "pytest-random-order >= 1.2.0",
+    "pyyaml >= 6.0.3",  # starlette.schemas needs it to render the OpenAPI schema
 
     # style
     "ruff >= 0.14.10",
