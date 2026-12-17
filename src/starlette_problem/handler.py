@@ -31,7 +31,7 @@ PostHook = t.Callable[[dict, Request, ResponseType], tuple[dict, ResponseType]]
 
 
 class ExceptionHandler:
-    def __init__(  # noqa: PLR0913  # Public API: optional configuration, all keyword-only.
+    def __init__(  # noqa: PLR0913
         self,
         *,
         logger: logging.Logger | None = None,
@@ -162,7 +162,7 @@ class CorsPostHook:
 
 
 class StripExtrasPostHook:
-    def __init__(  # noqa: PLR0913  # Public API: optional configuration, all keyword-only.
+    def __init__(  # noqa: PLR0913
         self,
         *,
         logger: logging.Logger | None = None,
@@ -216,7 +216,7 @@ class StripExtrasPostHook:
         return new_content, response
 
 
-def add_exception_handler(  # noqa: PLR0913  # Public API: optional configuration, all keyword-only.
+def add_exception_handler(  # noqa: PLR0913
     app: Starlette,
     *,
     logger: logging.Logger | None = None,
