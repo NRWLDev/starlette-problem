@@ -31,7 +31,7 @@ PostHook = t.Callable[[dict, Request, ResponseType], tuple[dict, ResponseType]]
 
 
 class ExceptionHandler:
-    def __init__(  # noqa: PLR0913
+    def __init__(  # noqa: PLR0913, PLR0917  # Public API: keyword-only parameters would be a breaking change.
         self,
         logger: logging.Logger | None = None,
         unhandled_wrappers: dict[str, type[StatusProblem]] | None = None,
@@ -76,7 +76,7 @@ class ExceptionHandler:
             ret = exc
 
         if ret.status >= http.HTTPStatus.INTERNAL_SERVER_ERROR and self.logger:
-            self.logger.exception(ret.title, exc_info=(type(exc), exc, exc.__traceback__))
+            self.logger.error(ret.title, exc_info=(type(exc), exc, exc.__traceback__))
 
         headers = {"content-type": "application/problem+json"}
         headers.update(ret.headers or {})
@@ -162,7 +162,7 @@ class CorsPostHook:
 
 
 class StripExtrasPostHook:
-    def __init__(  # noqa: PLR0913
+    def __init__(  # noqa: PLR0913, PLR0917  # Public API: keyword-only parameters would be a breaking change.
         self,
         logger: logging.Logger | None = None,
         mandatory_fields: list[str] | None = None,
@@ -216,7 +216,7 @@ class StripExtrasPostHook:
         return new_content, response
 
 
-def add_exception_handler(  # noqa: PLR0913
+def add_exception_handler(  # noqa: PLR0913, PLR0917  # Public API: keyword-only parameters would be a breaking change.
     app: Starlette,
     logger: logging.Logger | None = None,
     cors: CorsConfiguration | None = None,

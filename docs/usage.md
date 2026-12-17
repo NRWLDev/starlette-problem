@@ -29,7 +29,7 @@ add_exception_handler(
         allow_methods=["*"],
         allow_headers=["*"],
         allow_credentials=True,
-    )
+    ),
 )
 ```
 
@@ -42,9 +42,11 @@ for all unhandled exceptions.
 from starlette_problem.error import StatusProblem
 from starlette_problem.handler import add_exception_handler
 
+
 class NotFoundError(StatusProblem):
     status = 404
     message = "Endpoint not found."
+
 
 add_exception_handler(
     app,
