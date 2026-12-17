@@ -31,15 +31,15 @@ PostHook = t.Callable[[dict, Request, ResponseType], tuple[dict, ResponseType]]
 
 
 class ExceptionHandler:
-    def __init__(  # noqa: PLR0913, PLR0917  # Public API: keyword-only parameters would be a breaking change.
+    def __init__(  # noqa: PLR0913
         self,
+        *,
         logger: logging.Logger | None = None,
         unhandled_wrappers: dict[str, type[StatusProblem]] | None = None,
         handlers: dict[type[Exception], Handler] | None = None,
         pre_hooks: list[PreHook] | None = None,
         post_hooks: list[PostHook] | None = None,
         documentation_uri_template: str = "",
-        *,
         strict_rfc9457: bool = False,
     ) -> None:
         self.logger = logger
@@ -162,15 +162,15 @@ class CorsPostHook:
 
 
 class StripExtrasPostHook:
-    def __init__(  # noqa: PLR0913, PLR0917  # Public API: keyword-only parameters would be a breaking change.
+    def __init__(  # noqa: PLR0913
         self,
+        *,
         logger: logging.Logger | None = None,
         mandatory_fields: list[str] | None = None,
         exclude_status_codes: list[int | str] | None = None,
         include_status_codes: list[int | str] | None = None,
         include: list[int | str] | None = None,
         exclude: list[int | str] | None = None,
-        *,
         enabled: bool = False,
     ) -> None:
         self.mandatory_fields = mandatory_fields or ["type", "title", "status", "detail"]
@@ -216,8 +216,9 @@ class StripExtrasPostHook:
         return new_content, response
 
 
-def add_exception_handler(  # noqa: PLR0913, PLR0917  # Public API: keyword-only parameters would be a breaking change.
+def add_exception_handler(  # noqa: PLR0913
     app: Starlette,
+    *,
     logger: logging.Logger | None = None,
     cors: CorsConfiguration | None = None,
     unhandled_wrappers: dict[str, type[StatusProblem]] | None = None,
@@ -226,7 +227,6 @@ def add_exception_handler(  # noqa: PLR0913, PLR0917  # Public API: keyword-only
     post_hooks: list[PostHook] | None = None,
     documentation_uri_template: str = "",
     http_exception_handler: Handler = http_exception_handler_,
-    *,
     strict_rfc9457: bool = False,
 ) -> ExceptionHandler:
     handlers = handlers or {}
