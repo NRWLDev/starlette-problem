@@ -29,6 +29,7 @@ from starlette_problem.error import NotFoundProblem
 class UserNotFoundError(NotFoundProblem):
     title = "User not found."
 
+
 raise UserNotFoundError(detail="detail")
 ```
 
@@ -50,6 +51,7 @@ from starlette_problem.handler import add_exception_handler
 
 app = starlette.applications.Starlette()
 add_exception_handler(app)
+
 
 @app.get("/user")
 async def get_user():

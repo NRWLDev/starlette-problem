@@ -77,13 +77,15 @@ supports generation of `openapi.json` as well.
 def openapi_schema(request):
     return schemas.OpenAPIResponse(request=request)
 
+
 def openapi_json(request):
     return schemas.OpenAPIJsonResponse(request=request)
+
 
 routes = [
     Route("/schema", endpoint=openapi_schema, include_in_schema=False),
     Route("/openapi.json", endpoint=openapi_json, include_in_schema=False),
 ]
 
-app =  Starlette(routes=routes)
+app = Starlette(routes=routes)
 ```

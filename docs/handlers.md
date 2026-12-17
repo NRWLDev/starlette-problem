@@ -29,6 +29,7 @@ from starlette.requests import Request
 
 from third_party.error import CustomBaseError
 
+
 def my_custom_handler(eh: ExceptionHandler, request: Request, exc: CustomBaseError) -> Problem:
     return Problem(
         title=exc.reason,
@@ -37,6 +38,7 @@ def my_custom_handler(eh: ExceptionHandler, request: Request, exc: CustomBaseErr
         status=500,
         headers={"x-custom-header": "value"},
     )
+
 
 app = starlette.applications.Starlette()
 add_exception_handler(
@@ -92,6 +94,7 @@ from starlette_problem.error import Problem
 from starlette_problem.handler import ExceptionHandler, add_exception_handler
 from starlette.requests import Request
 
+
 def no_response_handler(eh: ExceptionHandler, request: Request, exc: RuntimeError) -> Problem | None:
     if str(exc) == "No response returned.":
         return Problem(
@@ -102,6 +105,7 @@ def no_response_handler(eh: ExceptionHandler, request: Request, exc: RuntimeErro
         )
     return None
 
+
 def base_handler(eh: ExceptionHandler, request: Request, exc: Exception) -> Problem:
     return Problem(
         title=exc.reason,
@@ -109,6 +113,7 @@ def base_handler(eh: ExceptionHandler, request: Request, exc: Exception) -> Prob
         type_=error_class_to_type(exc),
         status=500,
     )
+
 
 app = starlette.applications.Starlette()
 add_exception_handler(

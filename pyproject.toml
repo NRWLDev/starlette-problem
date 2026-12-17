@@ -50,7 +50,7 @@ dev = [
     # style
     "ruff >= 0.14.10",
     "pre-commit >= 4.5.1",
-    "ty >= 0.0.17",
+    "ty >= 1.0.0",
 
     # release
     "changelog-gen >= 0.13.8",
@@ -115,6 +115,7 @@ target-version = "py310"
 [tool.ruff.lint]
 select = ["ALL"]
 ignore = [
+    "CPY",
     "ANN002",  # ParamSpec not available in 3.9
     "ANN003",  # ParamSpec not available in 3.9
     "FIX",  # allow TODO

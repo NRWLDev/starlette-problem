@@ -57,7 +57,7 @@ class TestExceptionHandler:
             "type": "custom-unhandled-exception",
             "status": 500,
         }
-        assert logger.exception.call_args == mock.call(
+        assert logger.error.call_args == mock.call(
             "Unhandled exception occurred.",
             exc_info=(type(exc), exc, None),
         )
@@ -244,7 +244,7 @@ class TestExceptionHandler:
             "type": "unhandled-exception",
             "status": 500,
         }
-        assert logger.exception.call_args == mock.call(
+        assert logger.error.call_args == mock.call(
             "Unhandled exception occurred.",
             exc_info=(type(exc), exc, None),
         )
@@ -326,7 +326,7 @@ class TestExceptionHandler:
             "type": "unhandled-exception",
             "status": 500,
         }
-        assert logger.exception.call_args == mock.call(
+        assert logger.error.call_args == mock.call(
             "Unhandled exception occurred.",
             exc_info=(type(exc), exc, None),
         )
