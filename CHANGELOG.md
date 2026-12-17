@@ -45,7 +45,7 @@
 
 ### Features and Improvements
 
-- Add support for generating openapi schema and openapi.json [[9](https://github.com/NRWLDev/starlette-problem/issues/9)] [[c6c3a82](https://github.com/NRWLDev/starlette-problem/commit/c6c3a82fc231e1b0a30088fcec54a05f5283b9cc)]
+- Add support for generating openapi schema and openapi.json [#9](https://github.com/NRWLDev/starlette-problem/issues/9) [[c6c3a82](https://github.com/NRWLDev/starlette-problem/commit/c6c3a82fc231e1b0a30088fcec54a05f5283b9cc)]
 
 ## v0.12.2 - 2025-05-05
 
@@ -99,7 +99,7 @@
 
 ### Bug fixes
 
-- Drop support for generate_handler to simplify interface. [[5](https://github.com/NRWLDev/starlette-problem/issues/5)] [[ff8f38b](https://github.com/NRWLDev/starlette-problem/commit/ff8f38b5763b313abfb29081b73de1ee10a44f58)]
+- Drop support for generate_handler to simplify interface. [#5](https://github.com/NRWLDev/starlette-problem/issues/5) [[ff8f38b](https://github.com/NRWLDev/starlette-problem/commit/ff8f38b5763b313abfb29081b73de1ee10a44f58)]
 
 ## v0.11.1 - 2024-11-14
 
@@ -173,19 +173,19 @@
 
 ### Miscellaneous
 
-- **Breaking:** Update rfc9457 with fix for correct response format per spec. [[b1540d7](https://github.com/NRWLDev/starlette-problem/commit/b1540d73bb1f311cf6389b691765f79afa7b7ead)]
+- **Breaking** Update rfc9457 with fix for correct response format per spec. [[b1540d7](https://github.com/NRWLDev/starlette-problem/commit/b1540d73bb1f311cf6389b691765f79afa7b7ead)]
 
 ## v0.9.1 - 2024-07-01
 
 ### Features and Improvements
 
-- Pass content to post hooks to support response mutation. [[#1](https://github.com/NRWLDev/starlette-problem/issues/1)] [[372dab6](https://github.com/NRWLDev/starlette-problem/commit/372dab612e2a08d92e465d536e6deadd7c4b3a50)]
+- Pass content to post hooks to support response mutation. [#1](https://github.com/NRWLDev/starlette-problem/issues/1) [[372dab6](https://github.com/NRWLDev/starlette-problem/commit/372dab612e2a08d92e465d536e6deadd7c4b3a50)]
 
 ## v0.9.0 - 2024-06-28
 
 ### Features and Improvements
 
-- **Breaking:** Rework fastapi problem to support starlette. [[1ca3264](https://github.com/NRWLDev/starlette-problem/commit/1ca32642a3e119c9747925373fd940cbcd8612de)]
+- **Breaking** Rework fastapi problem to support starlette. [[1ca3264](https://github.com/NRWLDev/starlette-problem/commit/1ca32642a3e119c9747925373fd940cbcd8612de)]
 
 ### Miscellaneous
 
@@ -193,7 +193,7 @@
 
 ### Features and Improvements
 
-- **Breaking:** Drop deprecated features from 0.7 release. [[79f1026](https://github.com/NRWLDev/starlette-problem/commit/79f1026e4519dd8fc7ff9091060dbf595e42f3a4)]
+- **Breaking** Drop deprecated features from 0.7 release. [[79f1026](https://github.com/NRWLDev/starlette-problem/commit/79f1026e4519dd8fc7ff9091060dbf595e42f3a4)]
 
 ## v0.7.20 - 2024-05-31
 
@@ -221,7 +221,7 @@
 
 ### Bug fixes
 
-- Add deprecation warnings to deprecated modules. [[#15](https://github.com/NRWLDev/starlette-problem/issues/15)] [[a23747f](https://github.com/NRWLDev/starlette-problem/commit/a23747f82fcdbcbf35a12effc977651c0c2be936)]
+- Add deprecation warnings to deprecated modules. [#15](https://github.com/NRWLDev/starlette-problem/issues/15) [[a23747f](https://github.com/NRWLDev/starlette-problem/commit/a23747f82fcdbcbf35a12effc977651c0c2be936)]
 
 ## v0.7.16 - 2024-05-23
 
@@ -269,8 +269,8 @@
 
 ### Bug fixes
 
-- Subclass rfc9457 Problems with HTTPException to support sentry_sdk starlette integrations. [[#11](https://github.com/NRWLDev/fastapi-problem/issues/11)] [[8b43192](https://github.com/NRWLDev/starlette-problem/commit/8b43192b8336b9d94164f0d1cfad9d396a6af08c)]
-- Add in py.typed file so mypy/pyright acknowledge type hints. [[#12](https://github.com/NRWLDev/fastapi-problem/issues/12)] [[010f6da](https://github.com/NRWLDev/starlette-problem/commit/010f6da1b718d9397187fd8a71a225f8f155ad72)]
+- Subclass rfc9457 Problems with HTTPException to support sentry_sdk starlette integrations. [#11](https://github.com/NRWLDev/fastapi-problem/issues/11) [[8b43192](https://github.com/NRWLDev/starlette-problem/commit/8b43192b8336b9d94164f0d1cfad9d396a6af08c)]
+- Add in py.typed file so mypy/pyright acknowledge type hints. [#12](https://github.com/NRWLDev/fastapi-problem/issues/12) [[010f6da](https://github.com/NRWLDev/starlette-problem/commit/010f6da1b718d9397187fd8a71a225f8f155ad72)]
 
 ## v0.7.7 - 2024-05-16
 
@@ -306,9 +306,9 @@
 
 ### Features and Improvements
 
-- Add support for pre/post hooks. [[#1](https://github.com/NRWLDev/fastapi-problem/issues/1)] [[a02b7cf](https://github.com/NRWLDev/starlette-problem/commit/a02b7cf70b77feb7d300a979d27fcb9a6a0288d8)]
-- Support custom exception handler functions [[#2](https://github.com/NRWLDev/fastapi-problem/issues/2)] [[95e56d1](https://github.com/NRWLDev/starlette-problem/commit/95e56d1ca78bf11aa95c29970ba155e8e418be18)]
-- Implement base error class Problem [[#3](https://github.com/NRWLDev/fastapi-problem/issues/3)] [[e35bfcf](https://github.com/NRWLDev/starlette-problem/commit/e35bfcffccdf9b9564b4ec3dad6059c01e5680e5)]
+- Add support for pre/post hooks. [#1](https://github.com/NRWLDev/fastapi-problem/issues/1) [[a02b7cf](https://github.com/NRWLDev/starlette-problem/commit/a02b7cf70b77feb7d300a979d27fcb9a6a0288d8)]
+- Support custom exception handler functions [#2](https://github.com/NRWLDev/fastapi-problem/issues/2) [[95e56d1](https://github.com/NRWLDev/starlette-problem/commit/95e56d1ca78bf11aa95c29970ba155e8e418be18)]
+- Implement base error class Problem [#3](https://github.com/NRWLDev/fastapi-problem/issues/3) [[e35bfcf](https://github.com/NRWLDev/starlette-problem/commit/e35bfcffccdf9b9564b4ec3dad6059c01e5680e5)]
 
 ## v0.7.1 - 2024-05-01
 
@@ -320,4 +320,4 @@
 
 ### Features and Improvements
 
-- **Breaking:** Drop support for legacy modes from web_error [[89bff61](https://github.com/NRWLDev/starlette-problem/commit/89bff61eddcb6d068c7e8a7a8cf4a231cb4bd7dc)]
+- **Breaking** Drop support for legacy modes from web_error [[89bff61](https://github.com/NRWLDev/starlette-problem/commit/89bff61eddcb6d068c7e8a7a8cf4a231cb4bd7dc)]
