@@ -103,7 +103,7 @@ def http_exception_handler_(eh: ExceptionHandlerType, _request: Request, exc: HT
     title, type_ = convert_status_code(exc.status_code)
     detail = exc.detail
     return (
-        wrapper(detail, headers=exc.headers)
+        wrapper(detail, headers=dict(exc.headers) if exc.headers else None)
         if wrapper
         else Problem(
             title=title,
