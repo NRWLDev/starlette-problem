@@ -48,7 +48,7 @@ dev = [
     "pyyaml >= 6.0.3",  # starlette.schemas needs it to render the OpenAPI schema
 
     # style
-    "ruff >= 0.17.7",
+    "ruff >= 0.17.8",
     "prek >= 0.4.10",
     "ty >= 1.0.0",
 
@@ -132,6 +132,7 @@ sort_commits = "newest"
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
 testpaths = ["tests"]
 addopts = "--random-order"
 markers = [
