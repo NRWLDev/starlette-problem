@@ -26,7 +26,9 @@ ResponseType = t.TypeVar("ResponseType", bound=Response)
 ExceptionHandlerType = t.TypeVar("ExceptionHandlerType", bound="ExceptionHandler")
 Handler = t.Callable[[ExceptionHandlerType, Request, ExceptionType], Problem]
 PreHook = t.Callable[[Request, Exception], None]
-PostHook = t.Callable[[dict, Request, ResponseType], tuple[dict, ResponseType]]
+# A marshalled problem, as passed to and returned from post hooks.
+ProblemContent = dict[str, t.Any]
+PostHook = t.Callable[[ProblemContent, Request, ResponseType], tuple[ProblemContent, ResponseType]]
 
 
 class ExceptionHandler:
@@ -127,7 +129,12 @@ class CorsPostHook:
     def __init__(self, config: CorsConfiguration) -> None:
         self.config = config
 
-    def __call__(self, content: dict, request: Request, response: Response) -> tuple[dict, Response]:
+    def __call__(
+        self,
+        content: ProblemContent,
+        request: Request,
+        response: Response,
+    ) -> tuple[ProblemContent, Response]:
         # Since the CORSMiddleware is not executed when an unhandled server exception
         # occurs, we need to manually set the CORS headers ourselves if we want the FE
         # to receive a proper JSON 500, opposed to a CORS error.
@@ -190,7 +197,12 @@ class StripExtrasPostHook:
         self.include = _normalise_matches(include)
         self.logger = logger
 
-    def __call__(self, content: dict, _request: Request, response: JSONResponse) -> tuple[dict, JSONResponse]:
+    def __call__(
+        self,
+        content: ProblemContent,
+        _request: Request,
+        response: JSONResponse,
+    ) -> tuple[ProblemContent, JSONResponse]:
         strip_extras = self.enabled and (
             (response.status_code in self.include or f"type:{content['type']}" in self.include)
             or (
@@ -201,13 +213,13 @@ class StripExtrasPostHook:
 
         new_content = content.copy()
         if strip_extras:
-            msg = "Stripping debug information from exception."
-            self.logger.debug(msg) if self.logger else None
+            if self.logger:
+                self.logger.debug("Stripping debug information from exception.")
 
             for k, v in content.items():
                 if k not in self.mandatory_fields:
-                    msg = f"Removed {k}: {v}"
-                    self.logger.debug(msg) if self.logger else None
+                    if self.logger:
+                        self.logger.debug("Removed %s: %s", k, v)
                     new_content.pop(k)
 
             response.body = json.dumps(new_content, separators=(",", ":")).encode("utf-8")
