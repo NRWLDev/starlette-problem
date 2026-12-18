@@ -103,14 +103,14 @@ def http_exception_handler_(eh: ExceptionHandlerType, _request: Request, exc: HT
     title, type_ = convert_status_code(exc.status_code)
     detail = exc.detail
     return (
-        wrapper(detail, headers=dict(exc.headers) if exc.headers else None)
+        wrapper(detail, headers=exc.headers)
         if wrapper
         else Problem(
             title=title,
             type_=type_,
             detail=detail,
             status=exc.status_code,
-            headers=exc.headers,  # ty: ignore[invalid-argument-type]
+            headers=exc.headers,
         )
     )
 

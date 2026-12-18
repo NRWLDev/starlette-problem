@@ -566,14 +566,14 @@ wheels = [
 
 [[package]]
 name = "rfc9457"
-version = "0.4.1"
+version = "0.5.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "multidict" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/6f/bf/9004fea8639bcbfdfa4f055a174520923dc151d7e2236fa00a62bf582009/rfc9457-0.4.1.tar.gz", hash = "sha256:f754decf8cc42d93af40be455c77e0a1be19bef3826adf9feb91f849bcbd56a8", size = 70086, upload-time = "2026-02-10T08:39:52.036Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/88/62/ad9c0f7bf18f07261579ce78cfbee5c69465ff148d7e7e835fbb4a7d4cd4/rfc9457-0.5.0.tar.gz", hash = "sha256:392fe692b2240ea2896d50e146ab23878ed04465a1060b75621e6d4d67cc4740", size = 58269, upload-time = "2026-12-17T19:23:55.344Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/d9/e2/82adc9e1b4b93e958220adbc2aab4e55de5bf4f795c86897a82f0a7df79a/rfc9457-0.4.1-py3-none-any.whl", hash = "sha256:67d68b2b3194eb268ad59b27fba3126705366ebaaa5fc182e84ce2437c4b7d37", size = 8798, upload-time = "2026-02-10T08:39:51.136Z" },
+    { url = "https://files.pythonhosted.org/packages/ee/c5/f899fce6b92729023722ccebb712e9348a181c836ea6198f14a58ad92f07/rfc9457-0.5.0-py3-none-any.whl", hash = "sha256:72912dc1fdb91489f8219c46b17fbaa4b243fbeb3d6624ef0c6908d08944c1ef", size = 9548, upload-time = "2026-12-17T19:23:54.636Z" },
 ]
 
 [[package]]
@@ -709,7 +709,7 @@ dev = [
 ]
 
 [package.metadata]
-requires-dist = [{ name = "rfc9457", specifier = ">=0.4.0" }]
+requires-dist = [{ name = "rfc9457", specifier = ">=0.5.0" }]
 
 [package.metadata.requires-dev]
 dev = [

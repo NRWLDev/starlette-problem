@@ -1,14 +1,15 @@
 from __future__ import annotations
 
+import copy
 import json
 import typing as t
 
-from rfc9457 import Problem
-from rfc9457.openapi import problem_component, problem_response
+from rfc9457.openapi import generic_error_responses, problem_component
 from starlette.responses import Response
 from starlette.schemas import SchemaGenerator as SchemaGenerator_
 
 if t.TYPE_CHECKING:
+    from rfc9457 import Problem
     from starlette.requests import Request
     from starlette.routing import BaseRoute
 
@@ -48,29 +49,12 @@ class SchemaGenerator(SchemaGenerator_):
         for problem in self.problems:
             schema["components"]["schemas"][problem.__name__] = problem_component(problem.__name__)
 
-        for methods in schema["paths"].values():
-            for details in methods.values():
-                if self.generic_defaults:
-                    user_error = Problem(
-                        "User facing error message.",
-                        type_="client-error-type",
-                        status=400,
-                        detail="Additional error context.",
-                    )
-                    server_error = Problem(
-                        "User facing error message.",
-                        type_="server-error-type",
-                        status=500,
-                        detail="Additional error context.",
-                    )
-                    details["responses"]["4XX"] = problem_response(
-                        description="Client Error",
-                        examples=[user_error.marshal(uri=self.documentation_uri_template, strict=self.strict)],
-                    )
-                    details["responses"]["5XX"] = problem_response(
-                        description="Server Error",
-                        examples=[server_error.marshal(uri=self.documentation_uri_template, strict=self.strict)],
-                    )
+        if self.generic_defaults:
+            generic_responses = generic_error_responses(uri=self.documentation_uri_template, strict=self.strict)
+            for methods in schema["paths"].values():
+                for details in methods.values():
+                    # Copy per operation, shared objects would be rendered as YAML anchors and aliases.
+                    details["responses"].update(copy.deepcopy(generic_responses))
 
         return schema
 
