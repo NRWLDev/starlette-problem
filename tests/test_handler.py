@@ -495,6 +495,17 @@ class TestExceptionHandler:
         assert "access-control-allow-origin" in response.headers
         assert response.headers["access-control-allow-origin"] == "*"
 
+    def test_cors_middleware_built_once(self, cors):
+        request = mock.Mock(headers={"origin": "localhost"})
+        exc = SomethingWrongError("something bad")
+
+        with mock.patch.object(handler, "CORSMiddleware", wraps=handler.CORSMiddleware) as middleware:
+            eh = handler.add_exception_handler(app=Starlette(), cors=cors)
+            responses = [eh(request, exc) for _ in range(2)]
+
+        assert middleware.call_count == 1
+        assert all(r.headers["access-control-allow-origin"] == "*" for r in responses)
+
     def test_error_with_origin_and_cookie(self, cors):
         app = Starlette()
         request = mock.Mock(headers={"origin": "localhost", "cookie": "something"})

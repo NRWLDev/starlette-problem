@@ -126,6 +126,15 @@ def http_exception_handler_(eh: ExceptionHandlerType, _request: Request, exc: HT
 class CorsPostHook:
     def __init__(self, config: CorsConfiguration) -> None:
         self.config = config
+        # Have the middleware do the heavy lifting for us to parse all the config once,
+        # then use it to update response headers.
+        self.middleware = CORSMiddleware(
+            app=None,  # ty: ignore[invalid-argument-type]
+            allow_origins=config.allow_origins,
+            allow_credentials=config.allow_credentials,
+            allow_methods=config.allow_methods,
+            allow_headers=config.allow_headers,
+        )
 
     def __call__(self, content: dict, request: Request, response: Response) -> tuple[dict, Response]:
         # Since the CORSMiddleware is not executed when an unhandled server exception
@@ -139,15 +148,7 @@ class CorsPostHook:
         origin = request.headers.get("origin")
 
         if origin:
-            # Have the middleware do the heavy lifting for us to parse
-            # all the config, then update our response headers
-            mw = CORSMiddleware(
-                app=None,  # ty: ignore[invalid-argument-type]
-                allow_origins=self.config.allow_origins,
-                allow_credentials=self.config.allow_credentials,
-                allow_methods=self.config.allow_methods,
-                allow_headers=self.config.allow_headers,
-            )
+            mw = self.middleware
 
             # Logic directly from Starlette"s CORSMiddleware:
             # https://github.com/encode/starlette/blob/master/starlette/middleware/cors.py#L152
