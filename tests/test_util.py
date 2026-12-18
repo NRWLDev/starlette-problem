@@ -35,3 +35,8 @@ def test_convert_status_code_legacy(status_code, title, code):
 @pytest.mark.skipif(sys.version_info < (3, 13), reason="python version too old")
 def test_convert_status_code(status_code, title, code):
     assert util.convert_status_code(status_code) == (title, code)
+
+
+@pytest.mark.parametrize("status_code", [299, 499, 520, 599])
+def test_convert_status_code_unknown(status_code):
+    assert util.convert_status_code(status_code) == ("Unknown Error", f"http-{status_code}")

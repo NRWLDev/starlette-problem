@@ -65,7 +65,9 @@ For more fine-grained control, `exclude=[500, ...]` can be used to allow extras
 for specific status codes, or types. Alternatively if you have a lot of
 exclusions, `include=[400, ...]` can be used to determine which status_codes
 and/or types to strip extras for. Allowing expected fields to reach the user,
-while suppressing unexpected server errors etc.
+while suppressing unexpected server errors etc. Status codes can be given as
+integers or strings (`500` or `"500"`), so values read from configuration work
+as is.
 
 ```python
 from starlette_problem.handler import StripExtrasPostHook, add_exception_handler

@@ -138,7 +138,7 @@ class TestExceptionHandler:
         exc = SomethingWrongError("something bad", a="b")
 
         eh = handler.ExceptionHandler(
-            post_hooks=[handler.StripExtrasPostHook(exclude_status_codes=[500], enabled=True)],
+            post_hooks=[handler.StripExtrasPostHook(exclude=[500], enabled=True)],
         )
         response = eh(request, exc)
 
@@ -152,7 +152,7 @@ class TestExceptionHandler:
         exc = SomethingWrongError("something bad", a="b")
 
         eh = handler.ExceptionHandler(
-            post_hooks=[handler.StripExtrasPostHook(exclude_status_codes=["type:something-wrong"], enabled=True)],
+            post_hooks=[handler.StripExtrasPostHook(exclude=["type:something-wrong"], enabled=True)],
         )
         response = eh(request, exc)
 
@@ -166,7 +166,7 @@ class TestExceptionHandler:
         exc = SomethingWrongError("something bad", a="b")
 
         eh = handler.ExceptionHandler(
-            post_hooks=[handler.StripExtrasPostHook(include_status_codes=[500], enabled=True)],
+            post_hooks=[handler.StripExtrasPostHook(include=[500], enabled=True)],
         )
         response = eh(request, exc)
 
@@ -180,7 +180,7 @@ class TestExceptionHandler:
         exc = SomethingWrongError("something bad", a="b")
 
         eh = handler.ExceptionHandler(
-            post_hooks=[handler.StripExtrasPostHook(include_status_codes=["type:something-wrong"], enabled=True)],
+            post_hooks=[handler.StripExtrasPostHook(include=["type:something-wrong"], enabled=True)],
         )
         response = eh(request, exc)
 
@@ -194,7 +194,7 @@ class TestExceptionHandler:
         exc = SomethingWrongError("something bad", a="b")
 
         eh = handler.ExceptionHandler(
-            post_hooks=[handler.StripExtrasPostHook(include_status_codes=[400], enabled=True)],
+            post_hooks=[handler.StripExtrasPostHook(include=[400], enabled=True)],
         )
         response = eh(request, exc)
 
@@ -208,7 +208,7 @@ class TestExceptionHandler:
         exc = SomethingWrongError("something bad", a="b")
 
         eh = handler.ExceptionHandler(
-            post_hooks=[handler.StripExtrasPostHook(include_status_codes=["type:something-else"], enabled=True)],
+            post_hooks=[handler.StripExtrasPostHook(include=["type:something-else"], enabled=True)],
         )
         response = eh(request, exc)
 
@@ -216,6 +216,30 @@ class TestExceptionHandler:
             response.body
             == b'{"type":"something-wrong","title":"This is an error.","status":500,"a":"b","detail":"something bad"}'
         )
+
+    @pytest.mark.parametrize("status_code", [500, "500"])
+    def test_strip_extras_post_hook_exclude_string_status_code(self, status_code):
+        request = mock.Mock(headers={})
+        exc = SomethingWrongError("something bad", a="b")
+
+        eh = handler.ExceptionHandler(
+            post_hooks=[handler.StripExtrasPostHook(exclude=[status_code], enabled=True)],
+        )
+        response = eh(request, exc)
+
+        assert json.loads(response.body)["a"] == "b"
+
+    @pytest.mark.parametrize("status_code", [500, "500"])
+    def test_strip_extras_post_hook_include_string_status_code(self, status_code):
+        request = mock.Mock(headers={})
+        exc = SomethingWrongError("something bad", a="b")
+
+        eh = handler.ExceptionHandler(
+            post_hooks=[handler.StripExtrasPostHook(include=[status_code], enabled=True)],
+        )
+        response = eh(request, exc)
+
+        assert "a" not in json.loads(response.body)
 
     def test_strip_extras_post_hook_custom_mandatory(self):
         request = mock.Mock(headers={})
@@ -309,6 +333,54 @@ class TestExceptionHandler:
             "status": 400,
         }
 
+    def test_error_handler_most_specific_wins(self):
+        def base_handler(_eh, _request, exc):
+            return error.Problem(title="Base", type_="base", detail=str(exc), status=500)
+
+        def specific_handler(_eh, _request, exc):
+            return error.Problem(title="Specific", type_="specific", detail=str(exc), status=400)
+
+        request = mock.Mock()
+        exc = RuntimeError("Something went bad")
+
+        # The base class handler is registered first, and must not shadow the subclass handler.
+        eh = handler.ExceptionHandler(handlers={Exception: base_handler, RuntimeError: specific_handler})
+        response = eh(request, exc)
+
+        assert response.status_code == http.HTTPStatus.BAD_REQUEST
+        assert json.loads(response.body)["type"] == "specific"
+
+    def test_error_handler_for_problem_takes_precedence(self):
+        def gone_handler(_eh, _request, exc):
+            return error.Problem(title="Gone", type_="gone", detail=exc.detail, status=410)
+
+        request = mock.Mock()
+        exc = SomethingWrongError("something bad")
+
+        eh = handler.ExceptionHandler(handlers={SomethingWrongError: gone_handler})
+        response = eh(request, exc)
+
+        assert response.status_code == http.HTTPStatus.GONE
+        assert json.loads(response.body) == {
+            "title": "Gone",
+            "detail": "something bad",
+            "type": "gone",
+            "status": 410,
+        }
+
+    def test_error_handler_for_problem_can_pass(self):
+        def pass_handler(_eh, _request, _exc):
+            return None
+
+        request = mock.Mock()
+        exc = SomethingWrongError("something bad")
+
+        eh = handler.ExceptionHandler(handlers={SomethingWrongError: pass_handler})
+        response = eh(request, exc)
+
+        assert response.status_code == http.HTTPStatus.INTERNAL_SERVER_ERROR
+        assert json.loads(response.body)["type"] == "something-wrong"
+
     def test_error_handler_pass(self):
         logger = mock.Mock()
 
@@ -344,6 +416,21 @@ class TestExceptionHandler:
             "detail": "Not Found",
             "type": "http-not-found",
             "status": 404,
+        }
+
+    def test_starlette_error_unknown_status_code(self):
+        request = mock.Mock()
+        exc = HTTPException(499, detail="Client closed request")
+
+        eh = handler.ExceptionHandler(handlers={HTTPException: handler.http_exception_handler_})
+        response = eh(request, exc)
+
+        assert response.status_code == 499  # noqa: PLR2004
+        assert json.loads(response.body) == {
+            "title": "Unknown Error",
+            "detail": "Client closed request",
+            "type": "http-499",
+            "status": 499,
         }
 
     def test_starlette_error_custom_wrapper(self):
@@ -545,3 +632,28 @@ async def test_custom_http_exception_handler_in_app():
         "title": "a problem",
         "status": 500,
     }
+
+
+def test_add_exception_handler_does_not_mutate_arguments(cors):
+    def custom_handler(_eh, _request, _exc) -> error.Problem:
+        return error.Problem("a problem")
+
+    def post_hook(content, _request, response):
+        return content, response
+
+    handlers = {RuntimeError: custom_handler}
+    pre_hooks = []
+    post_hooks = [post_hook]
+
+    for _ in range(2):
+        handler.add_exception_handler(
+            app=Starlette(),
+            cors=cors,
+            handlers=handlers,
+            pre_hooks=pre_hooks,
+            post_hooks=post_hooks,
+        )
+
+    assert handlers == {RuntimeError: custom_handler}
+    assert pre_hooks == []
+    assert post_hooks == [post_hook]
