@@ -4,7 +4,7 @@ from starlette.applications import Starlette
 from starlette.routing import Route
 
 from starlette_problem.error import UnauthorisedProblem
-from starlette_problem.schemas import SchemaGenerator
+from starlette_problem.schemas import OpenAPIJsonResponse, SchemaGenerator
 
 
 @pytest.fixture
@@ -406,3 +406,8 @@ async def test_no_generic_defaults():
     r = await client.get("/openapi.json")
     data = r.json()
     assert "4XX" not in data["paths"]["/users"]["get"]["responses"]
+
+
+def test_openapi_response_uses_the_json_media_type():
+    """The schema response is JSON, not GitHub's vendor media type."""
+    assert OpenAPIJsonResponse.media_type == "application/json"

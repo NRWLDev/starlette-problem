@@ -545,3 +545,20 @@ async def test_custom_http_exception_handler_in_app():
         "title": "a problem",
         "status": 500,
     }
+
+
+def test_add_exception_handler_does_not_mutate_its_arguments():
+    """The caller's dict and list are the caller's: registering the same ones
+    on two apps must not stack a second CorsPostHook or a second HTTPException
+    entry into them."""
+    app = Starlette()
+    mine: handler.Handler = lambda *_: None  # noqa: E731 - the caller's own hook
+    handlers: dict[type[Exception], handler.Handler] = {ValueError: mine}
+    post_hooks: list[handler.PostHook] = [lambda *_: None]
+    cors = CorsConfiguration(allow_origins=["*"], allow_methods=["*"], allow_headers=["*"], allow_credentials=True)
+
+    handler.add_exception_handler(app, handlers=handlers, post_hooks=post_hooks, cors=cors)
+    handler.add_exception_handler(app, handlers=handlers, post_hooks=post_hooks, cors=cors)
+
+    assert handlers == {ValueError: mine}
+    assert len(post_hooks) == 1

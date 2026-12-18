@@ -35,3 +35,11 @@ def test_convert_status_code_legacy(status_code, title, code):
 @pytest.mark.skipif(sys.version_info < (3, 13), reason="python version too old")
 def test_convert_status_code(status_code, title, code):
     assert util.convert_status_code(status_code) == (title, code)
+
+
+@pytest.mark.parametrize("status_code", [499, 520, 599, 600])
+def test_convert_status_code_unknown(status_code):
+    """A code outside http.HTTPStatus does not raise: a proxy's 499 or 520, or
+    any custom 4xx, still becomes a problem response instead of a 500 raised
+    while handling the exception."""
+    assert util.convert_status_code(status_code) == ("Unknown Error", f"http-{status_code}")

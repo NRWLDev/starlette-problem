@@ -14,7 +14,7 @@ if t.TYPE_CHECKING:
 
 
 class OpenAPIJsonResponse(Response):
-    media_type = "application/vnd.github.v3+json"
+    media_type = "application/json"
 
     def render(self, content: dict) -> bytes:
         return json.dumps(content).encode("utf-8")

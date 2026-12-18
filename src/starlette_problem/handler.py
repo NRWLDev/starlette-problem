@@ -229,19 +229,17 @@ def add_exception_handler(  # noqa: PLR0913
     http_exception_handler: Handler = http_exception_handler_,
     strict_rfc9457: bool = False,
 ) -> ExceptionHandler:
-    handlers = handlers or {}
-    handlers.update(
-        {
-            HTTPException: http_exception_handler,
-        },
-    )
+    # New collections, never the caller's: registering the same dict and list
+    # on a second app used to stack another HTTPException entry and another
+    # CorsPostHook into the caller's own objects.
+    handlers = {
+        **(handlers or {}),
+        HTTPException: http_exception_handler,
+    }
 
-    pre_hooks = pre_hooks or []
-    post_hooks = post_hooks or []
-
-    if cors:
-        # Ensure runs before custom modifications
-        post_hooks.insert(0, CorsPostHook(cors))
+    pre_hooks = list(pre_hooks or [])
+    # Ensure runs before custom modifications
+    post_hooks = [CorsPostHook(cors), *(post_hooks or [])] if cors else list(post_hooks or [])
 
     eh = ExceptionHandler(
         logger=logger,
