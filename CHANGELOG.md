@@ -1,5 +1,39 @@
 # Changelog
 
+## v0.14.0 - 2026-12-18
+
+### Bug fixes
+
+- **Breaking** Resolve handlers by class hierarchy and fix status code, argument and StripExtras matching bugs [#26](https://github.com/NRWLDev/starlette-problem/issues/26) [[338550a](https://github.com/NRWLDev/starlette-problem/commit/338550abdaa4d13d1af765085d3eaa9eba36b5bf)]
+
+### Features and Improvements
+
+- **Breaking** Support rfc9457 0.5 [#25](https://github.com/NRWLDev/starlette-problem/issues/25) [[81323f7](https://github.com/NRWLDev/starlette-problem/commit/81323f7b1fad7cad66718ddf8248451c4bc65390)]
+- **Breaking** Make optional parameters keyword-only [[26f70e5](https://github.com/NRWLDev/starlette-problem/commit/26f70e58e846fafd32472150e63f187e04200eec)]
+- **Breaking** Drop support for Python 3.10 [[df94d52](https://github.com/NRWLDev/starlette-problem/commit/df94d529d98baf28c30291673a51fabd72613645)]
+
+### Miscellaneous
+
+- Bump the package version in uv.lock on release [[b9c3438](https://github.com/NRWLDev/starlette-problem/commit/b9c3438f6923172872d87e5803007292ff027eb1)]
+- Drop redundant ruff ignores [[d766683](https://github.com/NRWLDev/starlette-problem/commit/d766683266d8cfccfd20736bc1385608b523fa33)]
+- Align ruff versions and drop preview formatting [[af9a015](https://github.com/NRWLDev/starlette-problem/commit/af9a015e4614064b8d75d306f5a1904272676fcc)]
+- Migrate changelog generation from changelog-gen to git-cliff [[1a69850](https://github.com/NRWLDev/starlette-problem/commit/1a69850ec46a3d988ae36efd702317515c46373f)]
+- Move dev dependencies to a dependency group [[9614c7b](https://github.com/NRWLDev/starlette-problem/commit/9614c7b45db326ff5fccacc3449d80f000304c99)]
+- Migrate from pre-commit to prek [[c995629](https://github.com/NRWLDev/starlette-problem/commit/c995629ef85f919759c6bc4d95d7ec38829fc9a3)]
+- Upgrade ty to 1.x and use the astral ty pre-commit hook [[1c64601](https://github.com/NRWLDev/starlette-problem/commit/1c64601c1f00e99a8a24152a0bd906be37a247e9)]
+- Drop macOS from most test matrices and cancel superseded runs [[85fad30](https://github.com/NRWLDev/starlette-problem/commit/85fad308a2236fbf96c6eaf023307956507b1600)]
+- Set up Python 3.10 instead of 3.9 in workflows [[8467247](https://github.com/NRWLDev/starlette-problem/commit/84672478a6f40f51b2e4d4efdf4a0a8ffbe518ca)]
+- Add ty pre-commit [[eafcadc](https://github.com/NRWLDev/starlette-problem/commit/eafcadca40cfe06e0ba67dc3da051aa414843fc0)]
+- Add type checking to style pipeline [[aeca8dc](https://github.com/NRWLDev/starlette-problem/commit/aeca8dcf9a59602f36b799e7722108f5ddcd63e0)]
+
+### Refactor
+
+- Tidy StripExtras logging, the error module docstring and post hook typing [#28](https://github.com/NRWLDev/starlette-problem/issues/28) [[481d7db](https://github.com/NRWLDev/starlette-problem/commit/481d7db0d0c157efa8208fc2d593dffb2e299c20)]
+
+### Perf
+
+- Build the CORS middleware once in CorsPostHook [#32](https://github.com/NRWLDev/starlette-problem/issues/32) [#27](https://github.com/NRWLDev/starlette-problem/issues/27) [[73dbfe2](https://github.com/NRWLDev/starlette-problem/commit/73dbfe2716d27b30f606d2daeb88f95a5c865f0d)]
+
 ## v0.13.5 - 2026-02-10
 
 ### Bug fixes

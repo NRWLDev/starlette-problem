@@ -1,6 +1,6 @@
 [project]
 name = "starlette-problem"
-version = "0.13.5"
+version = "0.14.0"
 description = "Starlette support for RFC9457 problems."
 authors = [
     {name = "Daniel Edgecombe", email = "daniel@nrwl.co"},
@@ -58,7 +58,7 @@ dev = [
 ]
 
 [tool.bumpversion]
-current_version = "0.13.5"
+current_version = "0.14.0"
 allow_dirty = true
 allow_missing = true
 commit_extra = ["CHANGELOG.md"]
