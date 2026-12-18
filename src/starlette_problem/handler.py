@@ -3,7 +3,6 @@ from __future__ import annotations
 import http
 import json
 import typing as t
-from warnings import warn
 
 import rfc9457
 from starlette.exceptions import HTTPException
@@ -54,26 +53,7 @@ class ExceptionHandler:
         for pre_hook in self.pre_hooks:
             pre_hook(request, exc)
 
-        wrapper = self.unhandled_wrappers.get("default", self.unhandled_wrappers.get("500"))
-        ret = (
-            wrapper(str(exc))
-            if wrapper
-            else Problem(
-                title="Unhandled exception occurred.",
-                detail=str(exc),
-                type_="unhandled-exception",
-            )
-        )
-
-        for exc_type, handler in self.handlers.items():
-            if isinstance(exc, exc_type):
-                response = handler(self, request, exc)
-                if response is not None:
-                    ret = response
-                    break
-
-        if isinstance(exc, rfc9457.Problem):
-            ret = exc
+        ret = self._resolve(request, exc)
 
         if ret.status >= http.HTTPStatus.INTERNAL_SERVER_ERROR and self.logger:
             self.logger.error(ret.title, exc_info=(type(exc), exc, exc.__traceback__))
@@ -96,6 +76,34 @@ class ExceptionHandler:
             response.headers["content-length"] = str(len(response.body))
 
         return response
+
+    def _resolve(self, request: Request, exc: Exception) -> rfc9457.Problem:
+        """Convert an exception into a problem.
+
+        Handlers are looked up along the exception's method resolution order, so the handler for the most specific
+        class wins regardless of registration order. A handler returning `None` passes the exception on to the next
+        matching handler. When no handler returns a problem, a raised problem is used as is, and anything else is
+        reported as an unhandled exception.
+        """
+        for exc_type in type(exc).__mro__:
+            handler = self.handlers.get(exc_type)
+            if handler is not None:
+                problem = handler(self, request, exc)
+                if problem is not None:
+                    return problem
+
+        if isinstance(exc, rfc9457.Problem):
+            return exc
+
+        wrapper = self.unhandled_wrappers.get("default", self.unhandled_wrappers.get("500"))
+        if wrapper:
+            return wrapper(str(exc))
+
+        return Problem(
+            title="Unhandled exception occurred.",
+            detail=str(exc),
+            type_="unhandled-exception",
+        )
 
 
 def http_exception_handler_(eh: ExceptionHandlerType, _request: Request, exc: HTTPException) -> Problem:
@@ -161,34 +169,25 @@ class CorsPostHook:
         return content, response
 
 
+def _normalise_matches(values: t.Iterable[int | str] | None) -> set[int | str]:
+    """Normalise status codes given as strings (`"404"`) to integers, so they match the response status code."""
+    return {int(v) if isinstance(v, str) and v.isdigit() else v for v in values or ()}
+
+
 class StripExtrasPostHook:
-    def __init__(  # noqa: PLR0913
+    def __init__(
         self,
         *,
         logger: logging.Logger | None = None,
         mandatory_fields: list[str] | None = None,
-        exclude_status_codes: list[int | str] | None = None,
-        include_status_codes: list[int | str] | None = None,
-        include: list[int | str] | None = None,
-        exclude: list[int | str] | None = None,
+        include: t.Iterable[int | str] | None = None,
+        exclude: t.Iterable[int | str] | None = None,
         enabled: bool = False,
     ) -> None:
         self.mandatory_fields = mandatory_fields or ["type", "title", "status", "detail"]
         self.enabled = enabled
-        if include_status_codes:
-            warn(
-                "`StripExtraPostHook.include_status_codes` is being deprecated, use `StripExtraPostHook.include` instead.",
-                FutureWarning,
-                stacklevel=2,
-            )
-        if exclude_status_codes:
-            warn(
-                "`StripExtraPostHook.exclude_status_codes` is being deprecated, use `StripExtraPostHook.exclude` instead.",
-                FutureWarning,
-                stacklevel=2,
-            )
-        self.exclude = exclude or exclude_status_codes or []
-        self.include = include or include_status_codes or []
+        self.exclude = _normalise_matches(exclude)
+        self.include = _normalise_matches(include)
         self.logger = logger
 
     def __call__(self, content: dict, _request: Request, response: JSONResponse) -> tuple[dict, JSONResponse]:
@@ -229,15 +228,10 @@ def add_exception_handler(  # noqa: PLR0913
     http_exception_handler: Handler = http_exception_handler_,
     strict_rfc9457: bool = False,
 ) -> ExceptionHandler:
-    handlers = handlers or {}
-    handlers.update(
-        {
-            HTTPException: http_exception_handler,
-        },
-    )
-
-    pre_hooks = pre_hooks or []
-    post_hooks = post_hooks or []
+    # Build new collections, the caller's dict and list may be shared with other apps.
+    handlers = {**(handlers or {}), HTTPException: http_exception_handler}
+    pre_hooks = [*(pre_hooks or [])]
+    post_hooks = [*(post_hooks or [])]
 
     if cors:
         # Ensure runs before custom modifications

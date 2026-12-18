@@ -53,6 +53,17 @@ Any instance of CustomBaseError, or any subclasses, that reach the exception
 handler will then be converted into a Problem response, as opposed to an
 unhandled error response.
 
+## Handler resolution
+
+Handlers are looked up along the exception's class hierarchy (its method
+resolution order), the same way Starlette resolves its own exception handlers.
+The handler registered for the most specific class wins, regardless of the
+order handlers were registered in.
+
+Handlers also apply to `Problem` subclasses: a handler registered for a
+`Problem` subclass takes precedence over the problem's own response. A
+`Problem` is only returned as raised when no handler returns a result for it.
+
 ## Builtin Handlers
 
 Starlette HTTPException instances are handled by default, to customise how
@@ -85,7 +96,7 @@ add_exception_handler(
 In some cases you may want to handle specific cases for a type of exception,
 but let others defer to another handler. In these scenarios, a custom handler
 can return None rather than a Problem. If a handler returns None the exception
-will be pass to the next defined handler.
+is passed to the handler for the next class up its hierarchy.
 
 ```python
 import starlette.applications

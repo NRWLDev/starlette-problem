@@ -176,6 +176,7 @@ async def test_openapi_json(app):
     client = httpx.AsyncClient(transport=transport, base_url="https://test")
 
     r = await client.get("/openapi.json")
+    assert r.headers["content-type"] == "application/json"
     assert r.json() == {
         "components": {
             "schemas": {
